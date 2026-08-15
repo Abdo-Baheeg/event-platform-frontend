@@ -209,7 +209,16 @@ async function loadEvents() {
       return;
     }
 
-    grid.innerHTML = events.map(ev => `
+    const eventsWithCounts = await Promise.all(events.map(async (ev) => {
+      try {
+        const detail = await apiFetch(`/events/${ev._id}`);
+        return { ...ev, registrationsCount: detail.registrationsCount || 0 };
+      } catch {
+        return { ...ev, registrationsCount: 0 };
+      }
+    }));
+
+    grid.innerHTML = eventsWithCounts.map(ev => `
       <div class="event-card" data-id="${ev._id}">
         <span class="event-card__category">${ev.category}</span>
         <div class="event-card__title">${ev.title}</div>
